@@ -1,0 +1,51 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.5.2.0
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ZenithLeague.Contracts", "ZenithLeague.Contracts\ZenithLeague.Contracts.csproj", "{0918EFDE-B40E-7EFF-2FDD-4AA41E2B4D4B}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "ZenithLeague.Client", "ZenithLeague.Client", "{E452E076-1B6C-D4CF-9A6C-B3DFB0898AAB}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "ZenithLeague.Server", "ZenithLeague.Server", "{74D8A7E4-CF37-3A9F-9EE9-08F2059DDB77}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ZenithLeague.Client.Core", "ZenithLeague.Client\ZenithLeague.Client.Core\ZenithLeague.Client.Core.csproj", "{D3B7D2AA-5372-C3F2-C4F4-96F86D035CA6}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ZenithLeague.Client.Frontend", "ZenithLeague.Client\ZenithLeague.Client.Frontend\ZenithLeague.Client.Frontend.csproj", "{AB01542A-337C-00E6-7E94-1D5E13B05617}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ZenithLeague.Server.Core", "ZenithLeague.Server\ZenithLeague.Server.Core\ZenithLeague.Server.Core.csproj", "{79A5D86D-D615-E54F-ADE2-79DE721608F4}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{0918EFDE-B40E-7EFF-2FDD-4AA41E2B4D4B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0918EFDE-B40E-7EFF-2FDD-4AA41E2B4D4B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0918EFDE-B40E-7EFF-2FDD-4AA41E2B4D4B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0918EFDE-B40E-7EFF-2FDD-4AA41E2B4D4B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D3B7D2AA-5372-C3F2-C4F4-96F86D035CA6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D3B7D2AA-5372-C3F2-C4F4-96F86D035CA6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D3B7D2AA-5372-C3F2-C4F4-96F86D035CA6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D3B7D2AA-5372-C3F2-C4F4-96F86D035CA6}.Release|Any CPU.Build.0 = Release|Any CPU
+		{AB01542A-337C-00E6-7E94-1D5E13B05617}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{AB01542A-337C-00E6-7E94-1D5E13B05617}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{AB01542A-337C-00E6-7E94-1D5E13B05617}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{AB01542A-337C-00E6-7E94-1D5E13B05617}.Release|Any CPU.Build.0 = Release|Any CPU
+		{79A5D86D-D615-E54F-ADE2-79DE721608F4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{79A5D86D-D615-E54F-ADE2-79DE721608F4}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{79A5D86D-D615-E54F-ADE2-79DE721608F4}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{79A5D86D-D615-E54F-ADE2-79DE721608F4}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{D3B7D2AA-5372-C3F2-C4F4-96F86D035CA6} = {E452E076-1B6C-D4CF-9A6C-B3DFB0898AAB}
+		{AB01542A-337C-00E6-7E94-1D5E13B05617} = {E452E076-1B6C-D4CF-9A6C-B3DFB0898AAB}
+		{79A5D86D-D615-E54F-ADE2-79DE721608F4} = {74D8A7E4-CF37-3A9F-9EE9-08F2059DDB77}
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {B8E1E4E3-2901-41CC-8384-8E6A5BEBF7A0}
+	EndGlobalSection
+EndGlobal
