@@ -32,15 +32,6 @@
         <Reference Include="$(CelestePrefix)\MMHOOK_Celeste.dll" Private="false" />
         <Reference Include="$(CelestePrefix)\FNA.dll" Private="false" />
     </ItemGroup>
-
-    <ItemGroup>
-        <PackageReference Include="FontStashSharp.MonoGame" Version="1.5.5" />
-    </ItemGroup>
-
-    <ItemGroup>
-        <ProjectReference Include="..\..\ZenithLeague.Contracts\ZenithLeague.Contracts.csproj" />
-    </ItemGroup>
-
     <PropertyGroup>
         <PathMap>$(MSBuildProjectDirectory)=ZenithLeague/</PathMap>
     </PropertyGroup>
