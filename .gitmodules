@@ -1,0 +1,6 @@
+[submodule "extern/FontStashSharp"]
+	path = extern/FontStashSharp
+	url = https://github.com/FontStashSharp/FontStashSharp.git
+[submodule "lib/FNA"]
+	path = lib/FNA
+	url = https://github.com/FNA-XNA/FNA.git
