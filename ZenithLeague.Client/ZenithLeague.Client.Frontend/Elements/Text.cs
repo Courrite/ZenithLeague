@@ -1,84 +1,90 @@
-// using System.IO;
-// using FontStashSharp;
-// using Microsoft.Xna.Framework;
-// using Microsoft.Xna.Framework.Graphics;
-// using Client.Frontend.Core;
+using System.IO;
+using Microsoft.Xna.Framework;
+using Monocle;
+using Client.Frontend.Core;
+using Client.Frontend.Rendering;
 
-// namespace Client.Frontend.Elements;
+namespace Client.Frontend.Elements;
 
-// public class Text : UIElement
-// {
-//     private FontSystem _fontSystem;
-//     private DynamicSpriteFont _renderFont;
+public class Text : UIElement
+{
+    private FontFace _fontFace;
 
-//     private string _text = "Placeholder";
-//     private Color _color = Color.White;
-//     private float _fontSize = 16f;
-//     private string _fontPath = "Fonts/Arial.ttf";
-//     private Vector4 _position = Vector4.Zero;
-//     private Vector2 _origin = Vector2.Zero;
-//     private float _rotation = 0f;
-//     private float _scale = 1f;
-//     private FontSystemEffect _effect = FontSystemEffect.None;
-//     private int _effectAmount = 1;
+    private string _text = "Placeholder";
+    private Color _color = Color.White;
+    private Color _outlineColor = Color.Black;
+    private int _outlineSize = 0;
+    private float _fontSize = 16f;
+    private string _fontPath = "Fonts/Arial.ttf";
+    private Vector4 _position = Vector4.Zero;
 
-//     public string Content { get => _text; set { _text = value; Invalidate(); } }
-//     public Color Color { get => _color; set { _color = value; Invalidate(); } }
-//     public FontSystemEffect Effect { get => _effect; set { _effect = value; Invalidate(); } }
-//     public int EffectAmount { get => _effectAmount; set { _effectAmount = value; Invalidate(); } }
+    public string Content { get => _text; set { _text = value; Invalidate(); } }
+    public bool Aliased
+    {
+        get => _fontFace.Aliased;
+        set
+        {
+            if (_fontFace.Aliased != value)
+            {
+                _fontFace.Dispose(); _fontFace = null;
+                ReloadFont();
+                Invalidate();
+            }
+        }
+    }
+    public Color Color { get => _color; set { _color = value; Invalidate(); } }
+    public Color OutlineColor { get => _outlineColor; set { _outlineColor = value; Invalidate(); } }
+    public int OutlineSize { get => _outlineSize; set { _outlineSize = value; Invalidate(); } }
+    public float FontSize
+    {
+        get => _fontSize;
+        set
+        {
+            if (_fontSize == value) return;
+            _fontSize = value;
+            ReloadFont();
+            Invalidate();
+        }
+    }
+    public string FontPath
+    {
+        get => _fontPath;
+        set
+        {
+            if (_fontPath == value) return;
+            _fontPath = value;
+            ReloadFont();
+            Invalidate();
+        }
+    }
+    public Vector4 Position { get => _position; set { _position = value; Invalidate(); } }
 
-//     public float FontSize
-//     {
-//         get => _fontSize;
-//         set
-//         {
-//             if (_fontSize == value) return;
-//             _fontSize = value;
-//             _renderFont = _fontSystem.GetFont(_fontSize);
-//             Invalidate();
-//         }
-//     }
+    public Text() : base()
+    {
+        ReloadFont();
+    }
 
-//     public string FontPath
-//     {
-//         get => _fontPath;
-//         set
-//         {
-//             if (_fontPath == value) return;
-//             _fontPath = value;
-//             ReloadFont();
-//             Invalidate();
-//         }
-//     }
+    private void ReloadFont()
+    {
+        _fontFace?.Dispose();
+        var fullPath = Path.Combine(FrontendScene.Instance.ModDirectory, _fontPath);
+        _fontFace = new FontFace(File.ReadAllBytes(fullPath), (int)_fontSize, Engine.Instance.GraphicsDevice);
+    }
 
-//     public Text() : base()
-//     {
-//         _fontSystem = new FontSystem();
-//         ReloadFont();
-//     }
+    protected override void OnRender()
+    {
+        var finalPos = new Vector2(
+            _position.X * Engine.Instance.GraphicsDevice.Viewport.Width + _position.Z,
+            _position.Y * Engine.Instance.GraphicsDevice.Viewport.Height + _position.W
+        );
 
-//     private void ReloadFont()
-//     {
-//         _fontSystem.Dispose();
-//         _fontSystem = new FontSystem();
-//         using var stream = File.OpenRead(_fontPath);
-//         _fontSystem.AddFont(stream);
-//         _renderFont = _fontSystem.GetFont(_fontSize);
-//     }
-
-//     protected override void OnRender()
-//     {
-//         _renderFont.DrawText(
-//             Monocle.Draw.SpriteBatch,
-//             _text,
-//             new Vector2(_position.X, _position.Y),
-//             _color,
-//             _rotation,
-//             _origin,
-//             new Vector2(_scale),
-//             layerDepth: 0f,
-//             effect: _effect,
-//             effectAmount: _effectAmount
-//         );
-//     }
-// }
+        _fontFace.DrawText(
+            Draw.SpriteBatch,
+            _text,
+            finalPos,
+            _color,
+            _outlineColor,
+            _outlineSize
+        );
+    }
+}

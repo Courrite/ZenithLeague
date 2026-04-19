@@ -10,6 +10,7 @@
         <CelestePrefix Condition="'$(CelestePrefix)' == ''">..\..\lib-stripped</CelestePrefix>
         <ZippedFiles>
             ..\everest.yaml;..\bin\**\*.*;..\Audio\**\*.*;..\Dialog\**\*.*;..\Graphics\**\*.*;..\Ahorn\**\*.*;..\Loenn\**\*.*</ZippedFiles>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     </PropertyGroup>
 
     <!--Disable
@@ -25,6 +26,21 @@
         <PackageReference Include="MonoMod.Patcher" Version="25.0.0-prerelease.2" />
         <PackageReference Include="CelesteAnalyzer" Version="*" />
     </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="StbTrueTypeSharp" Version="1.26.12"
+            PrivateAssets="all"
+            ExcludeAssets="none" />
+    </ItemGroup>
+
+    <Target Name="CopyStbTrueTypeSharp" AfterTargets="Build">
+        <ItemGroup>
+            <StbDll
+                Include="$(NuGetPackageRoot)stbtruetypesharp\%(PackageReference.Version)\lib\**\*.dll"
+                Condition="'%(PackageReference.Identity)' == 'StbTrueTypeSharp'" />
+        </ItemGroup>
+        <Copy SourceFiles="@(StbDll)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+    </Target>
 
     <ItemGroup>
         <PackageReference Include="CelesteMod.Publicizer" Version="*"

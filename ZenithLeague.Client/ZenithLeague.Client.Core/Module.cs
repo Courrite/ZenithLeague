@@ -24,8 +24,8 @@ public class ZenithLeagueModule : EverestModule
     public static LocalPlayer LocalPlayer { get; private set; } = new();
     public static FrontendScene FrontendScene { get; private set; }
     public static event Action<FrontendScene> FrontendSceneInitialized;
-    private bool _frontendInitialized = false;
-    private bool _frontendInitPending = false;
+    private static bool _frontendInitialized = false;
+    private static bool _frontendInitPending = false;
 
     public ZenithLeagueModule()
     {
@@ -60,7 +60,7 @@ public class ZenithLeagueModule : EverestModule
 
     #region Hooks
 
-    private void OnOverworldBegin(On.Celeste.Overworld.orig_Begin orig, Overworld self)
+    private static void OnOverworldBegin(On.Celeste.Overworld.orig_Begin orig, Overworld self)
     {
         orig(self);
 
@@ -68,13 +68,13 @@ public class ZenithLeagueModule : EverestModule
             return;
 
         _frontendInitialized = true;
-        var scene = new FrontendScene(Metadata.PathDirectory);
+        var scene = new FrontendScene(Instance.Metadata.PathDirectory);
         FrontendScene = scene;
         Engine.Scene = scene;
         _frontendInitPending = true;
     }
 
-    private void OnEngineUpdate(On.Monocle.Engine.orig_Update orig, Engine self, Microsoft.Xna.Framework.GameTime gameTime)
+    private static void OnEngineUpdate(On.Monocle.Engine.orig_Update orig, Engine self, Microsoft.Xna.Framework.GameTime gameTime)
     {
         orig(self, gameTime);
 
