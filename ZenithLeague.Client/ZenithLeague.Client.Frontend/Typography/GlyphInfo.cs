@@ -1,4 +1,4 @@
-namespace Client.Frontend.Rendering;
+namespace Client.Frontend.Typography;
 
 public struct GlyphInfo
 {

@@ -8,8 +8,8 @@ public class FrontendScene : Scene
 {
     public static FrontendScene Instance { get; private set; }
 
-    private readonly UIRoot _uiRoot = [];
-    private readonly HudRenderer _hudRenderer = new();
+    private readonly UIRoot _uiRoot;
+    private FrontendRenderer _renderer;
 
     public string ModDirectory { get; private set; } = null;
 
@@ -17,6 +17,8 @@ public class FrontendScene : Scene
     {
         Instance = this;
         ModDirectory = modDirectory;
+        _uiRoot = [];
+        _renderer = new(_uiRoot);
     }
 
     public void AddChild(UIElement child) => _uiRoot.AddChild(child);
@@ -25,7 +27,7 @@ public class FrontendScene : Scene
     public override void Begin()
     {
         base.Begin();
-        Add(_hudRenderer);
+        Add(_renderer);
         Add(_uiRoot);
         RendererList.UpdateLists();
     }

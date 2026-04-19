@@ -2,7 +2,7 @@ using System;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
-namespace Client.Frontend.Rendering;
+namespace Client.Frontend.Typography;
 
 public class FontAtlas(GraphicsDevice graphics, int width, int height) : IDisposable
 {
