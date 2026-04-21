@@ -7,7 +7,7 @@ using Monocle;
 
 namespace Client.Frontend.Elements;
 
-public class Frame : UIElement
+public abstract class Frame : UIElement
 {
     private Texture2D _pixel;
     private Color _color = Color.White;
