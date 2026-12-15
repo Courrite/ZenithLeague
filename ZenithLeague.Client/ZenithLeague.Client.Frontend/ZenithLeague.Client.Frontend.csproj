@@ -5,51 +5,6 @@
         <AssemblyName>ZenithLeague.Client.Frontend</AssemblyName>
         <RootNamespace>ZenithLeague.Client.Frontend</RootNamespace>
         <LangVersion>latest</LangVersion>
-        <CelestePrefix Condition="'$(CelestePrefix)' == '' And Exists('..\..\..\Celeste.dll')">
-            ..\..\..</CelestePrefix>
-        <CelestePrefix Condition="'$(CelestePrefix)' == ''">..\..\lib-stripped</CelestePrefix>
-        <ZippedFiles>
-            ..\everest.yaml;..\bin\**\*.*;..\Audio\**\*.*;..\Dialog\**\*.*;..\Graphics\**\*.*;..\Ahorn\**\*.*;..\Loenn\**\*.*</ZippedFiles>
-        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    </PropertyGroup>
-
-    <!--Disable
-    "Copy Local" for all references-->
-    <ItemDefinitionGroup>
-        <PackageReference PrivateAssets="all" ExcludeAssets="runtime" />
-        <Reference Private="false" />
-    </ItemDefinitionGroup>
-
-    <ItemGroup>
-        <PackageReference Include="MonoMod.RuntimeDetour" Version="25.3.1" PrivateAssets="all"
-            ExcludeAssets="runtime" />
-        <PackageReference Include="MonoMod.Patcher" Version="25.0.0-prerelease.2" />
-        <PackageReference Include="CelesteAnalyzer" Version="*" />
-    </ItemGroup>
-
-    <ItemGroup>
-        <PackageReference Include="StbTrueTypeSharp" Version="1.26.12"
-            PrivateAssets="all"
-            ExcludeAssets="none" />
-    </ItemGroup>
-
-    <Target Name="CopyStbTrueTypeSharp" AfterTargets="Build">
-        <ItemGroup>
-            <StbDll
-                Include="$(NuGetPackageRoot)stbtruetypesharp\%(PackageReference.Version)\lib\**\*.dll"
-                Condition="'%(PackageReference.Identity)' == 'StbTrueTypeSharp'" />
-        </ItemGroup>
-        <Copy SourceFiles="@(StbDll)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
-    </Target>
-
-    <ItemGroup>
-        <PackageReference Include="CelesteMod.Publicizer" Version="*"
-            CelesteAssembly="$(CelestePrefix)\Celeste.dll" />
-        <Reference Include="$(CelestePrefix)\MMHOOK_Celeste.dll" Private="false" />
-        <Reference Include="$(CelestePrefix)\FNA.dll" Private="false" />
-    </ItemGroup>
-    <PropertyGroup>
-        <PathMap>$(MSBuildProjectDirectory)=ZenithLeague/</PathMap>
     </PropertyGroup>
 
 </Project>

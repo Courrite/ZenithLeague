@@ -1,8 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup>
-        <TargetFramework>net8.0</TargetFramework>
-        <AssemblyName>ZenithLeague.Contracts</AssemblyName>
-        <RootNamespace>ZenithLeague.Contracts</RootNamespace>
-        <LangVersion>latest</LangVersion>
-  </PropertyGroup>
-</Project>
