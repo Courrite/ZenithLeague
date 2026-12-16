@@ -34,11 +34,11 @@
     </Target>
     <Target Name="CopyFonts" AfterTargets="Build">
         <ItemGroup>
-            <FontFiles Include="..\..\Fonts\**\*.*" />
+            <FontFiles Include="..\..\Dialog\**\*.*" />
         </ItemGroup>
         <Copy
             SourceFiles="@(FontFiles)"
-            DestinationFiles="@(FontFiles->'$(OutputPath)Fonts\%(RecursiveDir)%(Filename)%(Extension)')"
+            DestinationFiles="@(FontFiles->'$(OutputPath)Dialog\%(RecursiveDir)%(Filename)%(Extension)')"
             SkipUnchangedFiles="true" />
     </Target>
 
