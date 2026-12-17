@@ -21,7 +21,6 @@ public class Text : BaseGui
     public override void Render()
     {
         if (!Visible) return;
-
         PixelFont.Draw(64, Content, Position, Origin, Size, Color);
     }
 }
