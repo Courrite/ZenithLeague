@@ -1,0 +1,7 @@
+<Solution>
+    <Project Path="ZenithLeague.Client/ZenithLeague.Client.Network/ZenithLeague.Client.Network.csproj"/>
+    <Project Path="ZenithLeague.Client/ZenithLeague.Client.Core/ZenithLeague.Client.Core.csproj"/>
+    <Project Path="ZenithLeague.Client/ZenithLeague.Client.Frontend/ZenithLeague.Client.Frontend.csproj"/>
+    <Project Path="ZenithLeague.Server/ZenithLeague.Server.csproj"/>
+    <Project Path="ZenithLeague.Contracts/ZenithLeague.Contracts.csproj"/>
+</Solution>

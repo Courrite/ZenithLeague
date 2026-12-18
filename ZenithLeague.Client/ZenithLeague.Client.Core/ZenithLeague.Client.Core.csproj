@@ -17,6 +17,7 @@
 
     <ItemGroup>
         <ProjectReference Include="..\ZenithLeague.Client.Frontend\ZenithLeague.Client.Frontend.csproj" />
+        <ProjectReference Include="..\ZenithLeague.Client.Network\ZenithLeague.Client.Network.csproj" />
     </ItemGroup>
 
     <PropertyGroup>

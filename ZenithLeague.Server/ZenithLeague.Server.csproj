@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net8.0</TargetFramework>
+        <AssemblyName>ZenithLeague.Server</AssemblyName>
+        <RootNamespace>ZenithLeague.Server</RootNamespace>
+        <LangVersion>latest</LangVersion>
+        <OutputType>Exe</OutputType>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="../ZenithLeague.Contracts/ZenithLeague.Contracts.csproj"/>
+    </ItemGroup>
+
+</Project>
