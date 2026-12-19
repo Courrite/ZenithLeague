@@ -13,7 +13,7 @@ public class Text : BaseGui
     public Vector2 Size = Vector2.One;
     public PixelFont PixelFont = ActiveFont.Font;
 
-    public Text(Scene scene) : base(scene)
+    public Text()
     {
         Name = "Text";
     }

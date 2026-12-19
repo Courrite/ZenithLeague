@@ -10,7 +10,7 @@ public class Button : Image
 {
     public event EventHandler OnClick;
 
-    public Button(Scene scene) : base(scene)
+    public Button()
     {
         Name = "Button";
     }

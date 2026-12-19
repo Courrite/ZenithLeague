@@ -12,7 +12,7 @@ public class Image : BaseGui
     public MTexture Texture = Draw.Pixel;
     public Vector2 Size = Vector2.One;
 
-    public Image(Scene scene) : base(scene)
+    public Image()
     {
         Name = "Image";
     }

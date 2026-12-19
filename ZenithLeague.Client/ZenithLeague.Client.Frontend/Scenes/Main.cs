@@ -22,14 +22,14 @@ public class Main : Scene
         RendererList.Add(renderer);
         Engine.Scene = this;
 
-        var txt = new Text(this)
+        var txt = new Text()
         {
             Content = navNum.ToString(),
             PixelFont = Fonts.Load("PMingLiU"),
             Size = new(0.4f, 0.4f)
         };
 
-        frame = new(this)
+        frame = new()
         {
             Size = new(100, 100),
             Color = Color.White,

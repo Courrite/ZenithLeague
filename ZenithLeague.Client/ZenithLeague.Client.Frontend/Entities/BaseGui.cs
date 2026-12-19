@@ -7,9 +7,8 @@ public abstract class BaseGui : Monocle.Entity
     public string Name = "BaseGui";
     public string[] Attributes = [];
 
-    public BaseGui(Monocle.Scene scene)
+    public BaseGui()
     {
-        Scene = scene;
         Collidable = false;
     }
 }
