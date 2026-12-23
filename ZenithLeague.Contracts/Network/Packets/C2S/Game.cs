@@ -2,5 +2,5 @@ using System.Numerics;
 
 namespace ZenithLeague.Contracts.Network.Packets;
 
-public record FastState(Vector2 Pos) : IPacket;
-public record SlowState(string Room) : IPacket;
+public record FastState(float X, float Y) : IPacket;
+public record SlowState(int AreaId, int Mode) : IPacket;

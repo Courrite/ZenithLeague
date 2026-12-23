@@ -15,8 +15,8 @@ public class TcpClient
     private TcpPeer _peer;
     private bool _wasConnected;
     
-    public EventHandler<IPacket> OnPacketReceived;
-    public EventHandler OnDisconnected;
+    public Action<IPacket> OnPacketReceived;
+    public Action OnDisconnected;
 
     public bool IsConnected => _peer is not null && _peer.IsConnected;
 
@@ -52,12 +52,12 @@ public class TcpClient
             return;
         
         while (_peer.TryDequeue(out IPacket packet))
-            OnPacketReceived.Invoke(this, packet);
+            OnPacketReceived.Invoke(packet);
 
         if (_wasConnected && !_peer.IsConnected)
         {
             _wasConnected = false;
-            OnDisconnected.Invoke(this, null);
+            OnDisconnected.Invoke();
         }
     }
 

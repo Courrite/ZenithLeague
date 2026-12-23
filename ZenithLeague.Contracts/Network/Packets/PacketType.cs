@@ -7,6 +7,8 @@ public enum PacketType
     FastState = 1,
     SlowState = 2,
     CreatePlayer = 3,
+    FastStateUpdate = 4,
+    SlowStateUpdate = 5,
 
     // mm
     Queue = 100,

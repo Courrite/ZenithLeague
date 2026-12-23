@@ -1,31 +1,32 @@
 #nullable enable
 
-namespace ZenithLeague.Client.Frontend;
-
-using Microsoft.Xna.Framework;
-using Monocle;
-using Celeste;
-using Microsoft.Xna.Framework.Input;
+using System.Collections;
 using System.Collections.Generic;
-using System.Threading.Tasks;
+using Celeste;
+using Celeste.Mod;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Input;
+using Monocle;
+
+namespace ZenithLeague.Client.Frontend;
 
 public class Main : Scene
 {
     private readonly List<Button> _nav = [];
     private Button? picked = null;
     private int navNum = 0;
-    private Image frame;
+    private readonly Image frame;
+    private readonly Text txt;
+    private bool isStarting = false;
 
     public Main()
     {
-        var renderer = new EverythingRenderer();
-        RendererList.Add(renderer);
-        Engine.Scene = this;
+        Add(new EverythingRenderer());
 
-        var txt = new Text()
+        txt = new Text()
         {
             Content = navNum.ToString(),
-            PixelFont = Fonts.Load("PMingLiU"),
+            PixelFont = Fonts.Load("PMingLiU") ?? Dialog.Languages["english"].Font,
             Size = new(0.4f, 0.4f)
         };
 
@@ -42,16 +43,36 @@ public class Main : Scene
 
     public void Start(int area)
     {
+        if (isStarting)
+            return;
+
+        if (area < 0 || area >= AreaData.Areas.Count)
+        {
+            Logger.Log(LogLevel.Error, "ZenithLeague", $"Invalid Area ID: {area}");
+            return;
+        }
+
+        isStarting = true;
         frame.Color = Color.Red;
-        
-        Task.Delay(3);
-        
+
+        if (Engine.Scene != this)
+            Engine.Scene = this;
+
+        var starter = new Entity();
+        starter.Add(new Coroutine(StartRoutine(area)));
+        Add(starter);
+    }
+
+    private IEnumerator StartRoutine(int area)
+    {
+        yield return 0.5f;
+
         if (SaveData.Instance is null)
-                SaveData.InitializeDebugMode();
+            SaveData.InitializeDebugMode();
 
         AreaKey key = new(area, AreaMode.Normal);
         Session ses = new(key);
-        Engine.Scene = new LevelLoader(ses);
+        LevelEnter.Go(ses, fromSaveData: false);
     }
 
     public override void Update()
@@ -65,13 +86,13 @@ public class Main : Scene
         {
             navNum = (navNum + 1) % _nav.Count;
             picked = _nav[navNum];
-            // txt.Content = navNum.ToString();
+            txt.Content = navNum.ToString();
         }
         else if (MInput.Keyboard.Pressed(Keys.Left))
         {
             navNum = (navNum - 1 + _nav.Count) % _nav.Count;
             picked = _nav[navNum];
-            // txt.Content = navNum.ToString();
+            txt.Content = navNum.ToString();
         }
         else if (MInput.Keyboard.Pressed(Keys.Enter))
         {

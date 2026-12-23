@@ -1,0 +1,66 @@
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+
+namespace Celeste.Mod.ZenithLeague;
+
+public class PlayerTracker
+{
+    public Dictionary<Guid, Player> Players { get; private set; }
+
+    public event Action<Guid, Player> OnAdded;
+    public event Action<Guid, Player> OnRemoved;
+    public event Action<Guid, Player> OnUpdateFast;
+    public event Action<Guid, Player> OnUpdateSlow;
+
+    public PlayerTracker()
+    {
+        Players = new Dictionary<Guid, Player>();
+    }
+
+    public void Add(Guid guid)
+    {
+        Player player = new()
+        {
+            UUID = guid,
+            Position = Vector2.Zero,
+            Area = 0,
+            Mode = 0
+        };
+
+        Add(guid, player);
+    }
+
+    public void Add(Guid guid, Player plr)
+    {
+        Players[guid] = plr;
+        OnAdded?.Invoke(guid, plr);
+    }
+
+    public void Remove(Guid guid)
+    {
+        if (Players.Remove(guid, out var plr))
+        {
+            OnRemoved?.Invoke(guid, plr);
+        }
+    }
+
+    public void UpdateFast(Guid guid, Vector2 position)
+    {
+        if (!Players.TryGetValue(guid, out var plr) || plr is null)
+            return;
+
+        plr.Position = position;
+        OnUpdateFast?.Invoke(guid, plr);
+    }
+
+    public void UpdateSlow(Guid guid, int area = 10, int mode = 0)
+    {
+        if (!Players.TryGetValue(guid, out var plr) || plr is null)
+            return;
+
+        plr.Area = area;
+        plr.Mode = mode;
+        OnUpdateSlow?.Invoke(guid, plr);
+    }
+}

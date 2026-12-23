@@ -22,6 +22,7 @@ public class Server
 
     public Action<TcpPeer> OnConnected = null!;
     public Action<TcpPeer, IPacket> OnPacketReceived = null!;
+    public Action<TcpPeer> OnDisconnected = null!;
 
     public Server(int port, CancellationToken ct = default)
     {
@@ -75,6 +76,7 @@ public class Server
                 {
                     if (!_peers[i].IsConnected)
                     {
+                        OnDisconnected.Invoke(_peers[i]);
                         _peers[i].Disconnect();
                         _peers.RemoveAt(i);
                     }

@@ -4,10 +4,14 @@ ill probably rewrite this later, im just so tired
 */
 
 using System;
+using System.ComponentModel.DataAnnotations;
+using System.Numerics;
+using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 using ZenithLeague.Contracts.Network;
 using ZenithLeague.Contracts.Network.Packets;
+using ZenithLeague.Server.Game;
 using ZenithLeague.Server.Network;
 
 const int defaultPort = 7777;
@@ -17,6 +21,28 @@ int port = (args.Length >= 1 && int.TryParse(args[0], out int parsedPort) && par
 
 var cts = new CancellationTokenSource();
 var Server = new Server(port, cts.Token);
+var PlrTracker = new PlayerTracker();
+
+PlrTracker.OnAdded += (peer, plr) =>
+{
+    Console.WriteLine("hoi");
+    Server.Send(peer, new Linked(plr.UUID.ToString(), true));
+    Server.Broadcast(new Linked(plr.UUID.ToString(), false), [peer]);
+
+    Server.Send(peer, new StartRound(plr.Area));
+};
+
+PlrTracker.OnUpdateFast += (peer, plr) =>
+{
+    Console.WriteLine($"{plr.UUID} {plr.Position}");
+    Server.Broadcast(new FastStateUpdate(plr.UUID.ToString(), plr.Position.X, plr.Position.Y), [peer]);
+};
+
+PlrTracker.OnUpdateSlow += (peer, plr) =>
+{
+    Console.WriteLine($"{plr.UUID} {plr.Area}, {plr.Mode}");
+    Server.Broadcast(new SlowStateUpdate(plr.UUID.ToString(), plr.Area, plr.Mode), [peer]);
+};
 
 ConsoleCancelEventHandler onCancel = (sender, eventArgs) =>
 {
@@ -40,25 +66,28 @@ void OnPacketReceived(TcpPeer sender, IPacket packet)
         switch (packet)
     {
         case FastState fast:
-            Server.Broadcast(fast, [sender]);
-            Console.WriteLine($"{fast.Pos.X}, {fast.Pos.Y}");
+            PlrTracker.UpdateFast(sender, new(fast.X, fast.Y));
             break;
 
         case SlowState slow:
-            Server.Broadcast(slow, [sender]);
-            Console.WriteLine(slow.Room);
+            PlrTracker.UpdateSlow(sender, slow.AreaId, slow.Mode);
             break;
     }
 }
 
 void OnConnected(TcpPeer peer)
 {
-    Task.Delay(3);
-    peer.Send(new StartRound(9));
+    PlrTracker.Add(peer);
+}
+
+void OnDisconnected(TcpPeer peer)
+{
+    PlrTracker.Remove(peer);
 }
 
 Server.OnPacketReceived += OnPacketReceived;
 Server.OnConnected += OnConnected;
+Server.OnDisconnected += OnDisconnected;
 
 try
 {
