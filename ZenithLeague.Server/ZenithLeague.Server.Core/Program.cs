@@ -1,12 +1,9 @@
 /*
-this is ai generated
-ill probably rewrite this later, im just so tired
+    ai-generated
 */
 
 using System;
-using System.ComponentModel.DataAnnotations;
-using System.Numerics;
-using System.Runtime.InteropServices;
+using System.Collections.Concurrent;
 using System.Threading;
 using System.Threading.Tasks;
 using ZenithLeague.Contracts.Network;
@@ -22,48 +19,61 @@ int port = (args.Length >= 1 && int.TryParse(args[0], out int parsedPort) && par
 var cts = new CancellationTokenSource();
 var Server = new Server(port, cts.Token);
 var PlrTracker = new PlayerTracker();
+var bots = new ConcurrentDictionary<TcpPeer, BotState>();
 
 PlrTracker.OnAdded += (peer, plr) =>
 {
-    Console.WriteLine("hoi");
+    if (plr.UUID == Guid.Empty)
+        plr.UUID = Guid.NewGuid();
+
+    Console.WriteLine($"Client connected: {plr.UUID}");
     Server.Send(peer, new Linked(plr.UUID.ToString(), true));
     Server.Broadcast(new Linked(plr.UUID.ToString(), false), [peer]);
 
-    Server.Send(peer, new StartRound(plr.Area));
+    var bot = new BotState();
+    bots[peer] = bot;
+    Server.Send(peer, new Linked(bot.BotId.ToString(), false));
+
+    Server.Send(peer, new StartRound(10));
+};
+
+PlrTracker.OnRemoved += (peer, plr) =>
+{
+    Console.WriteLine($"Client disconnected: {plr.UUID}");
+    bots.TryRemove(peer, out _);
 };
 
 PlrTracker.OnUpdateFast += (peer, plr) =>
 {
-    Console.WriteLine($"{plr.UUID} {plr.Position}");
     Server.Broadcast(new FastStateUpdate(plr.UUID.ToString(), plr.Position.X, plr.Position.Y), [peer]);
+
+    if (bots.TryGetValue(peer, out var bot))
+    {
+        bot.TargetX = plr.Position.X;
+        bot.TargetY = plr.Position.Y;
+        bot.HasPosition = true;
+    }
 };
 
 PlrTracker.OnUpdateSlow += (peer, plr) =>
 {
-    Console.WriteLine($"{plr.UUID} {plr.Area}, {plr.Mode}");
+    Console.WriteLine($"{plr.UUID} Area {plr.Area}, Mode {plr.Mode}");
     Server.Broadcast(new SlowStateUpdate(plr.UUID.ToString(), plr.Area, plr.Mode), [peer]);
-};
 
-ConsoleCancelEventHandler onCancel = (sender, eventArgs) =>
-{
-    eventArgs.Cancel = true;
-    try
+    if (bots.TryGetValue(peer, out var bot))
     {
-        cts.Cancel();
-    }
-    catch (ObjectDisposedException)
-    {
-        // Shutdown already finished
+        bot.TargetArea = plr.Area;
+        bot.TargetMode = plr.Mode;
+        if (plr.Area == -1)
+            bot.HasPosition = false;
+
+        Server.Send(peer, new SlowStateUpdate(bot.BotId.ToString(), plr.Area, plr.Mode));
     }
 };
-
-Console.CancelKeyPress += onCancel;
-
-Console.WriteLine($"Starting ZenithLeague server on port {port} (Ctrl+C to stop)");
 
 void OnPacketReceived(TcpPeer sender, IPacket packet)
 {
-        switch (packet)
+    switch (packet)
     {
         case FastState fast:
             PlrTracker.UpdateFast(sender, new(fast.X, fast.Y));
@@ -75,31 +85,65 @@ void OnPacketReceived(TcpPeer sender, IPacket packet)
     }
 }
 
-void OnConnected(TcpPeer peer)
-{
-    PlrTracker.Add(peer);
-}
-
-void OnDisconnected(TcpPeer peer)
-{
-    PlrTracker.Remove(peer);
-}
-
 Server.OnPacketReceived += OnPacketReceived;
-Server.OnConnected += OnConnected;
-Server.OnDisconnected += OnDisconnected;
+Server.OnConnected += peer => PlrTracker.Add(peer);
+Server.OnDisconnected += peer => PlrTracker.Remove(peer);
+
+ConsoleCancelEventHandler onCancel = (sender, eventArgs) =>
+{
+    eventArgs.Cancel = true;
+    try { cts.Cancel(); }
+    catch (ObjectDisposedException) { }
+};
+Console.CancelKeyPress += onCancel;
+
+// Bot orbit simulation loop (~30 FPS / 33ms)
+var botTask = Task.Run(async () =>
+{
+    const float tickSeconds = 0.033f;
+    using var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(33));
+
+    try
+    {
+        while (await timer.WaitForNextTickAsync(cts.Token))
+        {
+            foreach (var (peer, bot) in bots)
+            {
+                if (!peer.IsConnected || bot.TargetArea == -1 || !bot.HasPosition)
+                    continue;
+
+                bot.Angle += tickSeconds * 2.5f;
+                float bx = bot.TargetX + MathF.Cos(bot.Angle) * 32f;
+                float by = bot.TargetY + MathF.Sin(bot.Angle) * 32f;
+
+                Server.Send(peer, new FastStateUpdate(bot.BotId.ToString(), bx, by));
+            }
+        }
+    }
+    catch (OperationCanceledException) { }
+});
+
+Console.WriteLine($"Starting ZenithLeague server on port {port} (Ctrl+C to stop)");
 
 try
 {
     await Server.RunServerAsync();
 }
-catch (OperationCanceledException) when (cts.IsCancellationRequested)
-{
-    // Clean exit via Ctrl+C
-}
+catch (OperationCanceledException) when (cts.IsCancellationRequested) { }
 finally
 {
     Console.CancelKeyPress -= onCancel;
+    await botTask;
     cts.Dispose();
 }
 
+sealed class BotState
+{
+    public Guid BotId { get; } = Guid.NewGuid();
+    public float Angle { get; set; } = 0f;
+    public int TargetArea { get; set; } = -1;
+    public int TargetMode { get; set; } = -1;
+    public float TargetX { get; set; } = 0f;
+    public float TargetY { get; set; } = 0f;
+    public bool HasPosition { get; set; } = false;
+}

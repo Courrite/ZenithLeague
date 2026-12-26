@@ -1,12 +1,15 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using ZenithLeague.Client.Network;
+using ZenithLeague.Contracts.Network.Packets;
 
 namespace Celeste.Mod.ZenithLeague;
 
 public class PlayerTracker
 {
     public Dictionary<Guid, Player> Players { get; private set; }
+    public Guid You;
 
     public event Action<Guid, Player> OnAdded;
     public event Action<Guid, Player> OnRemoved;
@@ -15,10 +18,10 @@ public class PlayerTracker
 
     public PlayerTracker()
     {
-        Players = new Dictionary<Guid, Player>();
+        Players = [];
     }
 
-    public void Add(Guid guid)
+    public void Add(Guid guid, bool you)
     {
         Player player = new()
         {
@@ -27,6 +30,8 @@ public class PlayerTracker
             Area = 0,
             Mode = 0
         };
+
+        You = you ? guid : You;
 
         Add(guid, player);
     }

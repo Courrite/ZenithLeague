@@ -25,16 +25,15 @@ public class ZenithLeagueModule : EverestModule
 
     private TcpClient client;
     private readonly PlayerTracker plrTracker = new();
+    private readonly PacketHandler packetHandler = new();
+    private readonly WorldSync worldSync = new();
     private CancellationTokenSource connectCts;
     private readonly IPAddress serverHost = IPAddress.Parse("127.0.0.1");
     private readonly int port = 7777;
-    private Guid you;
     private Main s;
 
     private bool networkStarted = false;
     private int? pendingMapId = null;
-    private int lastAreaId = -1;
-    private int lastAreaMode = -1;
 
     public ZenithLeagueModule()
     {
@@ -50,7 +49,48 @@ public class ZenithLeagueModule : EverestModule
     public override void Load()
     {
         client = new TcpClient();
-        client.OnPacketReceived += ProcessPacket;
+
+        packetHandler.Add((StartRound packet) =>
+        {
+            if (Engine.Scene is GameLoader)
+            {
+                pendingMapId = packet.MapId;
+                return;
+            }
+
+            s ??= [];
+            s.Start(packet.MapId);
+        });
+
+        packetHandler.Add((Linked packet) =>
+        {
+            var guid = new Guid(packet.Guid);
+            plrTracker.Add(guid, packet.you);
+        });
+
+        packetHandler.Add((FastStateUpdate packet) =>
+        {
+            if (new Guid(packet.Guid) == plrTracker.You)
+                return;
+            plrTracker.UpdateFast(new Guid(packet.Guid), new(packet.X, packet.Y));
+        });
+        
+        packetHandler.Add((SlowStateUpdate packet) =>
+        {
+            if (new Guid(packet.Guid) == plrTracker.You)
+                return;
+            plrTracker.UpdateSlow(new Guid(packet.Guid), packet.AreaId, packet.Mode);
+        });
+
+        worldSync.OnAreaChanged += (area, mode) =>
+        {
+            client.Send(worldSync.SyncSlow(area, mode));
+        };
+
+        plrTracker.OnUpdateFast += (uuid, player) => worldSync.UpdateGhost(player);
+        plrTracker.OnUpdateSlow += (uuid, player) => worldSync.UpdateGhost(player);
+
+        client.OnPacketReceived += packetHandler.Call;
 
         On.Celeste.Overworld.Begin += OnOverworldBegin;
         On.Celeste.Celeste.Update += OnUpdate;
@@ -67,7 +107,6 @@ public class ZenithLeagueModule : EverestModule
 
         if (client is not null)
         {
-            client.OnPacketReceived -= ProcessPacket;
             (client as IDisposable)?.Dispose();
             client = null;
         }
@@ -75,56 +114,13 @@ public class ZenithLeagueModule : EverestModule
         s = null;
         networkStarted = false;
         pendingMapId = null;
-        lastAreaId = -1;
-        lastAreaMode = -1;
-    }
-
-    public void ProcessPacket(IPacket packet)
-    {
-        switch (packet)
-        {
-            case StartRound start:
-            {
-                if (Engine.Scene is GameLoader)
-                {
-                    pendingMapId = start.MapId;
-                    break;
-                }
-
-                s ??= [];
-                s.Start(start.MapId);
-                break;
-            }
-            case Linked upd:
-            {
-                var guid = new Guid(upd.Guid);
-                plrTracker.Add(guid);
-                if (upd.you)
-                    you = guid;
-                break;
-            }
-            case FastStateUpdate upd:
-            {
-                if (new Guid(upd.Guid) == you)
-                    break;
-                plrTracker.UpdateFast(new Guid(upd.Guid), new(upd.X, upd.Y));
-                break;
-            }
-            case SlowStateUpdate upd:
-            {
-                if (new Guid(upd.Guid) == you)
-                    break;
-                plrTracker.UpdateSlow(new Guid(upd.Guid), upd.AreaId, upd.Mode);
-                break;
-            }
-        }
     }
 
     private void OnOverworldBegin(On.Celeste.Overworld.orig_Begin orig, Overworld self)
     {
         orig(self);
 
-        s ??= new Main();
+        s ??= [];
 
         if (!networkStarted)
         {
@@ -144,32 +140,13 @@ public class ZenithLeagueModule : EverestModule
     {
         orig(self, gt);
 
-        client?.Poll();
+        worldSync.Update();
 
-        if (Engine.Scene is Level level)
-        {
-            var area = level.Session.Area;
-            var player = level.Tracker.GetEntity<global::Celeste.Player>();
+        client.Poll();
 
-            if (player is not null)
-            {
-                Logger.Log("ZenithLeague", $"{player.Position}");
-                client?.Send(new FastState(player.Position.X, player.Position.Y));
-            }
-
-            int mode = (int)area.Mode;
-            if (area.ID != lastAreaId || mode != lastAreaMode)
-            {
-                lastAreaId = area.ID;
-                lastAreaMode = mode;
-                client?.Send(new SlowState(area.ID, mode));
-            }
-        }
-        else if (lastAreaId != -1)
-        {
-            lastAreaId = -1;
-            lastAreaMode = -1;
-        }
+        var fastP = worldSync.SyncFast();
+        if (fastP is not null)
+            client.Send(fastP);
     }
 
     private async Task Connect(IPAddress host, int port, CancellationToken ct)
