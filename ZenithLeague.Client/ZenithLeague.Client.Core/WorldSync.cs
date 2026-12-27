@@ -51,10 +51,11 @@ public class WorldSync
         if (_level is not null)
         {
             var player = _level.Tracker.GetEntity<global::Celeste.Player>();
+            var sprite = player.Get<PlayerSprite>();
 
             if (player is not null)
             {
-                return new FastState(player.Position.X, player.Position.Y);
+                return new FastState(player.Position.X, player.Position.Y, sprite.FlipX, sprite.CurrentAnimationID, sprite.CurrentAnimationFrame);
             }
         }
 
@@ -86,7 +87,20 @@ public class WorldSync
             _level.Add(ghost);
         }
 
+        var sprite = ghost.Get<PlayerSprite>();
+        if (sprite is null)
+            return;
+
         ghost.Position = new((int)plr.Position.X, (int)plr.Position.Y);
+        if (sprite.CurrentAnimationID != plr.CurrentAnimationId)
+            sprite.Play(plr.CurrentAnimationId);
+        int maxFrames = sprite.CurrentAnimationTotalFrames;
+        if (maxFrames > 0)
+        {
+            int safe = ((plr.CurrentAnimationFrame % maxFrames) + maxFrames) % maxFrames;
+            if (sprite.CurrentAnimationFrame != safe)
+                sprite.SetAnimationFrame(safe);
+        }
     }
 }
 
@@ -97,10 +111,12 @@ public class Ghost : Entity
         Position = new(x, y);
         Depth = 1;
         Tag = Tags.Global;
-        var sprite = new PlayerSprite(PlayerSpriteMode.MadelineNoBackpack);
+        var sprite = new PlayerSprite(PlayerSpriteMode.MadelineNoBackpack)
+        {
+            Active = false,
+            Color = Color.White * 0.6f,
+        };
         sprite.Play("idle");
-        sprite.Active = false;
-        sprite.Color = Color.White * 0.6f;
         Add(sprite);
     }
 }

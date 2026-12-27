@@ -4,6 +4,7 @@
 
 using System;
 using System.Collections.Concurrent;
+using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 using ZenithLeague.Contracts.Network;
@@ -45,7 +46,7 @@ PlrTracker.OnRemoved += (peer, plr) =>
 
 PlrTracker.OnUpdateFast += (peer, plr) =>
 {
-    Server.Broadcast(new FastStateUpdate(plr.UUID.ToString(), plr.Position.X, plr.Position.Y), [peer]);
+    Server.Broadcast(new FastStateUpdate(plr.UUID.ToString(), plr.Position.X, plr.Position.Y, plr.FacingLeft, plr.CurrentAnimationId, plr.CurrentAnimationFrame), [peer]);
 
     if (bots.TryGetValue(peer, out var bot))
     {
@@ -76,7 +77,7 @@ void OnPacketReceived(TcpPeer sender, IPacket packet)
     switch (packet)
     {
         case FastState fast:
-            PlrTracker.UpdateFast(sender, new(fast.X, fast.Y));
+            PlrTracker.UpdateFast(sender, new(fast.X, fast.Y), fast.FacingLeft, fast.Animation, fast.CurrentAnimationFrame);
             break;
 
         case SlowState slow:
@@ -112,11 +113,24 @@ var botTask = Task.Run(async () =>
                 if (!peer.IsConnected || bot.TargetArea == -1 || !bot.HasPosition)
                     continue;
 
+                bot.TickCount++;
                 bot.Angle += tickSeconds * 2.5f;
+
                 float bx = bot.TargetX + MathF.Cos(bot.Angle) * 32f;
                 float by = bot.TargetY + MathF.Sin(bot.Angle) * 32f;
+                
+                bool facingLeft = -MathF.Sin(bot.Angle) < 0f;
+                int launchFrame = (bot.TickCount / 4) & 7;
 
-                Server.Send(peer, new FastStateUpdate(bot.BotId.ToString(), bx, by));
+                Server.Send(peer, new FastStateUpdate(
+                    bot.BotId.ToString(),
+                    bx,
+                    by,
+                    facingLeft,
+                    "launch",
+                    launchFrame
+                ));
+                Console.WriteLine(launchFrame);
             }
         }
     }
@@ -139,6 +153,7 @@ finally
 
 sealed class BotState
 {
+    public int TickCount { get; set; } = 0;
     public Guid BotId { get; } = Guid.NewGuid();
     public float Angle { get; set; } = 0f;
     public int TargetArea { get; set; } = -1;

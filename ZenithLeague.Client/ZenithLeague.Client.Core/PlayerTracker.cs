@@ -50,12 +50,15 @@ public class PlayerTracker
         }
     }
 
-    public void UpdateFast(Guid guid, Vector2 position)
+    public void UpdateFast(Guid guid, Vector2 position, bool left, string animId, int frame)
     {
         if (!Players.TryGetValue(guid, out var plr) || plr is null)
             return;
 
         plr.Position = position;
+        plr.FacingLeft = left;
+        plr.CurrentAnimationId = animId;
+        plr.CurrentAnimationFrame = frame;
         OnUpdateFast?.Invoke(guid, plr);
     }
 

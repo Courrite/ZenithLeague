@@ -72,7 +72,7 @@ public class ZenithLeagueModule : EverestModule
         {
             if (new Guid(packet.Guid) == plrTracker.You)
                 return;
-            plrTracker.UpdateFast(new Guid(packet.Guid), new(packet.X, packet.Y));
+            plrTracker.UpdateFast(new Guid(packet.Guid), new(packet.X, packet.Y), packet.FacingLeft, packet.Animation, packet.CurrentAnimationFrame);
         });
         
         packetHandler.Add((SlowStateUpdate packet) =>

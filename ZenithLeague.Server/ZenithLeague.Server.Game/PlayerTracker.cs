@@ -46,16 +46,17 @@ public class PlayerTracker
         
         Players.Remove(peer);
     }
-
-    public void UpdateFast(TcpPeer peer, Vector2 position)
+    
+    public void UpdateFast(TcpPeer peer, Vector2 position, bool left, string animId, int frame)
     {
-        var plr = Players[peer];
-        if (plr is null)
+        if (!Players.TryGetValue(peer, out var plr) || plr is null)
             return;
 
         plr.Position = position;
-
-        OnUpdateFast.Invoke(peer, plr);
+        plr.FacingLeft = left;
+        plr.CurrentAnimationId = animId;
+        plr.CurrentAnimationFrame = frame;
+        OnUpdateFast?.Invoke(peer, plr);
     }
 
     public void UpdateSlow(TcpPeer peer, int area = 10, int mode = 0)
