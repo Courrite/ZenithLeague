@@ -66,13 +66,14 @@ public class ZenithLeagueModule : EverestModule
         {
             var guid = new Guid(packet.Guid);
             plrTracker.Add(guid, packet.you);
+            plrTracker.UpdateSlow(guid, packet.AreaId, packet.Mode);
         });
 
         packetHandler.Add((FastStateUpdate packet) =>
         {
             if (new Guid(packet.Guid) == plrTracker.You)
                 return;
-            plrTracker.UpdateFast(new Guid(packet.Guid), new(packet.X, packet.Y), packet.FacingLeft, packet.Animation, packet.CurrentAnimationFrame);
+            plrTracker.UpdateFast(new Guid(packet.Guid), new(packet.X, packet.Y), packet.Facing, packet.Animation, packet.CurrentAnimationFrame, packet.HairFacing, packet.HairColor);
         });
         
         packetHandler.Add((SlowStateUpdate packet) =>

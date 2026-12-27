@@ -50,15 +50,17 @@ public class PlayerTracker
         }
     }
 
-    public void UpdateFast(Guid guid, Vector2 position, bool left, string animId, int frame)
+    public void UpdateFast(Guid guid, Vector2 position, float facing, string animId, int frame, int hairFacing, uint hairColor)
     {
         if (!Players.TryGetValue(guid, out var plr) || plr is null)
             return;
 
         plr.Position = position;
-        plr.FacingLeft = left;
+        plr.Facing = facing;
         plr.CurrentAnimationId = animId;
         plr.CurrentAnimationFrame = frame;
+        // hair facing omitted cause plr.HairFacing delegates to plr.Facing
+        plr.HairColor = hairColor;
         OnUpdateFast?.Invoke(guid, plr);
     }
 

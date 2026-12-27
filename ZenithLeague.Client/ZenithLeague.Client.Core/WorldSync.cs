@@ -51,11 +51,21 @@ public class WorldSync
         if (_level is not null)
         {
             var player = _level.Tracker.GetEntity<global::Celeste.Player>();
-            var sprite = player.Get<PlayerSprite>();
 
             if (player is not null)
             {
-                return new FastState(player.Position.X, player.Position.Y, sprite.FlipX, sprite.CurrentAnimationID, sprite.CurrentAnimationFrame);
+                var sprite = player.Get<PlayerSprite>();
+                var hair = player.Get<PlayerHair>();
+                float facing = sprite.Scale.X * (int)player.Facing;
+                return new FastState(
+                    player.Position.X, // pos
+                    player.Position.Y, // pos
+                    facing, // player facing
+                    sprite.CurrentAnimationID, // animation string id
+                    sprite.CurrentAnimationFrame, // animation frame
+                    (int)player.Facing, // hair facing
+                    hair.Color.PackedValue // hair color
+                );
             }
         }
 
@@ -74,25 +84,24 @@ public class WorldSync
 
         if (plr.Area != _lastAreaId || plr.Mode != _lastAreaMode)
         {
-            var ghostEntity = _ghosts[plr.UUID];
-            ghostEntity.RemoveSelf();
+            if (_ghosts.TryGetValue(plr.UUID, out var existingGhost))
+                existingGhost.RemoveSelf();
             _ghosts.Remove(plr.UUID);
             return;
         }
 
         if (!_ghosts.TryGetValue(plr.UUID, out var ghost))
         {
-            ghost = new((int)plr.Position.X, (int)plr.Position.Y);
+            ghost = new(plr);
             _ghosts[plr.UUID] = ghost;
             _level.Add(ghost);
         }
 
-        var sprite = ghost.Get<PlayerSprite>();
-        if (sprite is null)
-            return;
+        var sprite = ghost.Sprite;
+        var hair = ghost.Hair;
 
         ghost.Position = new((int)plr.Position.X, (int)plr.Position.Y);
-        if (sprite.CurrentAnimationID != plr.CurrentAnimationId)
+        if (plr.CurrentAnimationId is not null && sprite.CurrentAnimationID != plr.CurrentAnimationId && sprite.Has(plr.CurrentAnimationId))
             sprite.Play(plr.CurrentAnimationId);
         int maxFrames = sprite.CurrentAnimationTotalFrames;
         if (maxFrames > 0)
@@ -101,22 +110,42 @@ public class WorldSync
             if (sprite.CurrentAnimationFrame != safe)
                 sprite.SetAnimationFrame(safe);
         }
+        sprite.Scale.X = plr.Facing;
+        hair.Facing = (Facings)plr.HairFacing;
+        hair.Color = new Color(
+            (byte)plr.HairColor,
+            (byte)(plr.HairColor >> 8),
+            (byte)(plr.HairColor >> 16),
+            (byte)(plr.HairColor >> 24)
+        );
     }
 }
 
 public class Ghost : Entity
 {
-    public Ghost(int x, int y)
+    public PlayerSprite Sprite;
+    public PlayerHair Hair;
+    public Ghost(Player plr)
     {
-        Position = new(x, y);
+        Position = new(plr.Position.X, plr.Position.Y);
         Depth = 1;
         Tag = Tags.Global;
-        var sprite = new PlayerSprite(PlayerSpriteMode.MadelineNoBackpack)
+        Sprite = new PlayerSprite(PlayerSpriteMode.MadelineNoBackpack)
         {
             Active = false,
-            Color = Color.White * 0.6f,
+            Color = Color.White,
         };
-        sprite.Play("idle");
-        Add(sprite);
+        Hair = new PlayerHair(Sprite);
+        Sprite.Play("idle");
+        Add(Hair);
+        Hair.Start();
+        Add(Sprite);
+    }
+
+    public override void Update()
+    {
+        base.Update();
+
+        Hair.AfterUpdate();
     }
 }

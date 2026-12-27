@@ -47,15 +47,17 @@ public class PlayerTracker
         Players.Remove(peer);
     }
     
-    public void UpdateFast(TcpPeer peer, Vector2 position, bool left, string animId, int frame)
+    public void UpdateFast(TcpPeer peer, Vector2 position, float facing, string animId, int frame, int hairFace, uint hairColor)
     {
         if (!Players.TryGetValue(peer, out var plr) || plr is null)
             return;
 
         plr.Position = position;
-        plr.FacingLeft = left;
+        plr.Facing = facing;
         plr.CurrentAnimationId = animId;
         plr.CurrentAnimationFrame = frame;
+        // hair facing omitted cause plr.HairFacing delegates to plr.Facing
+        plr.HairColor = hairColor;
         OnUpdateFast?.Invoke(peer, plr);
     }
 
